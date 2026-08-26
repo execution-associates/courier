@@ -131,13 +131,13 @@ func TestBuildEnvelopeRedeliveryNotesAreExactAndInsideTag(t *testing.T) {
 	in.AttemptCount = 2
 	in.PreviewOn = false
 	open := `<msg delivery_id="delivery-1" conversation_id="conversation-1" user="Dana" connector="mattermost" redelivery="1" trigger="dm" schema="courier/1">`
-	unreadNote := `[redelivery 1, unread: already replied? mark_handled; otherwise read_message]`
+	unreadNote := `<redelivery state="unread">already replied? mark_handled; otherwise read_message</redelivery>`
 	if got, want := BuildEnvelope(in), open+"\n"+unreadNote+"\n</msg>"; got != want {
 		t.Fatalf("unread redelivery mismatch\nwant: %q\n got: %q", want, got)
 	}
 
 	in.Read = true
-	readNote := `[redelivery 1, read/unsettled: do not reply twice; chat_reply or mark_handled]`
+	readNote := `<redelivery state="read">do not reply twice; chat_reply or mark_handled</redelivery>`
 	if got, want := BuildEnvelope(in), open+"\n"+readNote+"\n</msg>"; got != want {
 		t.Fatalf("read redelivery mismatch\nwant: %q\n got: %q", want, got)
 	}

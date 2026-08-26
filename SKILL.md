@@ -87,10 +87,10 @@ Call:
 
 A successful read returns this shape:
 
-```text
+```xml
 <msg_full delivery_id="d-123" conversation_id="channel-7:thread-9" user="Dana" connector="mattermost" status="dispatched" read="first" schema="courier/1">
 The complete sender text, connector context, and attachment paths appear here verbatim.
-[settle: chat_reply or mark_handled]
+<settle tool="chat_reply|mark_handled"/>
 </msg_full>
 ```
 
@@ -110,8 +110,8 @@ The first successful read stamps only `read_at`. It does not write `handled_at`,
 
 Reading a settled delivery is allowed for history. Its final in-element note is:
 
-```text
-[already settled; history only]
+```xml
+<settle state="done"/>
 ```
 
 Do not answer a settled delivery again merely because it was read as history.
@@ -160,18 +160,22 @@ Preferred call:
 
 ## Redelivery
 
-A terse redelivery note appears as the final line inside `<msg>` only when `redelivery > 0`. Nothing follows `</msg>`.
+A redelivery note appears as the final line inside `<msg>` only when
+`redelivery > 0`. Nothing follows `</msg>`. It is an ELEMENT, not bracketed
+prose: the envelope is XML throughout, so nothing here needs a second grammar.
+The count is not repeated in the note — it is already `redelivery="N"` on the
+opening tag.
 
 Unread repeat (`read_at` is absent):
 
-```text
-[redelivery N, unread: already replied? mark_handled; otherwise read_message]
+```xml
+<redelivery state="unread">already replied? mark_handled; otherwise read_message</redelivery>
 ```
 
 Read but unsettled repeat (`read_at` is present):
 
-```text
-[redelivery N, read/unsettled: do not reply twice; chat_reply or mark_handled]
+```xml
+<redelivery state="read">do not reply twice; chat_reply or mark_handled</redelivery>
 ```
 
 On redelivery:

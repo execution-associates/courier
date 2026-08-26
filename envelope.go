@@ -172,13 +172,9 @@ func BuildEnvelope(in EnvelopeInput) string {
 	if redelivery > 0 {
 		envelope.WriteByte('\n')
 		if !in.Read {
-			envelope.WriteString("[redelivery ")
-			envelope.WriteString(strconv.Itoa(redelivery))
-			envelope.WriteString(", unread: already replied? mark_handled; otherwise read_message]")
+			envelope.WriteString(redeliveryUnread)
 		} else {
-			envelope.WriteString("[redelivery ")
-			envelope.WriteString(strconv.Itoa(redelivery))
-			envelope.WriteString(", read/unsettled: do not reply twice; chat_reply or mark_handled]")
+			envelope.WriteString(redeliveryRead)
 		}
 	}
 	if in.PreviewOn || redelivery > 0 {
@@ -189,8 +185,16 @@ func BuildEnvelope(in EnvelopeInput) string {
 }
 
 const (
-	msgFullJudgment = "[settle: chat_reply or mark_handled]"
-	msgFullSettled  = "[already settled; history only]"
+	// The settle hints are ELEMENTS, not bracketed prose (2026-08-26). Transit
+	// converted first — `server/daemon/envelope.go` — and an envelope that is XML
+	// except for its instruction line makes the agent parse two grammars to read
+	// one message. The redelivery COUNT is deliberately not repeated here: it is
+	// already `redelivery="N"` on the opening tag, and a number carried twice is a
+	// number that can disagree with itself.
+	redeliveryUnread = `<redelivery state="unread">already replied? mark_handled; otherwise read_message</redelivery>`
+	redeliveryRead   = `<redelivery state="read">do not reply twice; chat_reply or mark_handled</redelivery>`
+	msgFullJudgment  = `<settle tool="chat_reply|mark_handled"/>`
+	msgFullSettled   = `<settle state="done"/>`
 )
 
 // BuildMsgFull formats read_message's successor response. The event content is

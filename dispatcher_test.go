@@ -41,7 +41,7 @@ func TestDispatchSuccessStaysUnsettledAndRedelivers(t *testing.T) {
 		t.Fatalf("prompts = %d, want 2", len(prompts))
 	}
 	if !strings.Contains(prompts[0].Text, `redelivery="0"`) || !strings.Contains(prompts[1].Text, `redelivery="1"`) ||
-		!strings.Contains(prompts[1].Text, "[redelivery 1, unread:") ||
+		!strings.Contains(prompts[1].Text, `<redelivery state="unread">`) ||
 		!strings.HasSuffix(prompts[1].Text, "\n</msg>") {
 		t.Fatalf("redelivery note missing from envelope: %q", prompts[1].Text)
 	}

@@ -299,7 +299,7 @@ func TestReadMessageHandledDeliveryStaysReadable(t *testing.T) {
 	result := h.read(map[string]any{"delivery_id": delivery.ID})
 	storedDelivery, _ := h.store.GetDelivery(delivery.ID)
 	storedEvent, _ := h.store.GetEvent(event.ID)
-	if !strings.Contains(result.Text, "what did I answer here") || !strings.Contains(result.Text, `status="handled"`) || !strings.Contains(result.Text, "already settled") {
+	if !strings.Contains(result.Text, "what did I answer here") || !strings.Contains(result.Text, `status="handled"`) || !strings.Contains(result.Text, msgFullSettled) {
 		t.Fatalf("settled history result = %q", result.Text)
 	}
 	if strings.Contains(result.Text, msgFullJudgment) || storedDelivery.Status != DeliveryHandled || storedEvent.HandledAt == nil || len(h.connector.posts) != 1 {
@@ -315,7 +315,7 @@ func TestReadMessageMarkedHandledDeliveryStaysReadable(t *testing.T) {
 		t.Fatalf("mark handled = %#v, %v", result, err)
 	}
 	result := h.read(map[string]any{"delivery_id": delivery.ID})
-	if !strings.Contains(result.Text, "thread chatter") || !strings.Contains(result.Text, "already settled") {
+	if !strings.Contains(result.Text, "thread chatter") || !strings.Contains(result.Text, msgFullSettled) {
 		t.Fatalf("marked history result = %q", result.Text)
 	}
 }
