@@ -1,4 +1,4 @@
-module github.com/Orange-County-AI/courier
+module github.com/execution-associates/courier
 
 go 1.25.3
 
