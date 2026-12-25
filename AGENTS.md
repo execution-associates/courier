@@ -1,7 +1,7 @@
 # courier
 
 Generic bi-directional gateway between external applications (Mattermost, Gmail, Telegram, Kaneo)
-and herdr agents. Go, flat `package main`, module `github.com/Orange-County-AI/courier`.
+and herdr agents. Go, flat `package main`, module `github.com/execution-associates/courier`.
 Ported from an earlier TypeScript implementation — the semantics recorded in that
 implementation's file headers are contractual, not historical.
 
